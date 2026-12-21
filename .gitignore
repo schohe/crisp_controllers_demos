@@ -1,1 +1,10 @@
 crisp_controllers
+
+# Local (pixi) colcon workspace
+external/
+build/
+install/
+log/
+
+# pixi environment
+.pixi/

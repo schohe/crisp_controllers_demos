@@ -291,6 +291,8 @@ def generate_launch_description():
                 executable="crisp_py_franka_hand_adapter",
                 name="crisp_py_franka_hand_adapter",
                 output="screen",
+                # Needs franka_msgs, which is only available when the gripper stack is installed.
+                condition=IfCondition(load_gripper),
             ),
         ]
     )

@@ -1,0 +1,56 @@
+# Builds and runs the FR3 MuJoCo simulation without Docker (ROS 2 Jazzy).
+[workspace]
+name = "crisp_controllers_demos"
+# Same channels as crisp_py, so that both environments can share the cached packages.
+channels = ["https://prefix.dev/robostack-jazzy", "https://fast.prefix.dev/conda-forge"]
+platforms = ["linux-64"]
+
+[activation]
+scripts = ["install/setup.sh"]  # created by `pixi run build`
+
+[activation.env]
+# Must match crisp_py (see scripts/set_ros_env.sh there), otherwise the two do not find each other.
+ROS_DOMAIN_ID = "100"
+RMW_IMPLEMENTATION = "rmw_cyclonedds_cpp"
+# Keep the simulation off the network, where a real robot may use the same domain.
+ROS_LOCALHOST_ONLY = "1"
+
+[dependencies]
+python = "*"
+compilers = "*"
+cmake = "*"
+pkg-config = "*"
+make = "*"
+ninja = "*"
+libgl-devel = "*"
+colcon-common-extensions = "*"
+ros-jazzy-desktop = "*"
+ros-jazzy-ros2-control = "*"
+ros-jazzy-ros2-controllers = "*"
+ros-jazzy-rmw-cyclonedds-cpp = "*"
+ros-jazzy-xacro = "*"
+ros-jazzy-joint-state-publisher = "*"
+filelock = "*"  # needed by the controller_manager spawner, but missing from its package
+libmujoco = "*"
+pinocchio = ">=3.7.0,<4"
+numpy = "1.26.*"  # the RoboStack jazzy packages are built for numpy 1.26
+eigen = "3.4.*"  # match the Eigen version the RoboStack jazzy packages were built with
+
+[tasks.sim]
+description = "Start the simulated FR3 with RViz. Append launch arguments to change it, e.g. use_rviz:=false"
+cmd = "ros2 launch crisp_controllers_robot_demos franka.launch.py arm_id:=fr3 robot_ip:=dummy use_fake_hardware:=true load_gripper:=false use_rviz:=true"
+
+[tasks.build]
+description = "Build everything"
+depends-on = ["build-cpp", "build-demos"]
+
+# One job and a memory limit: each compile job of crisp_controllers needs several GB of RAM.
+[tasks.build-cpp]
+description = "Build the C++ packages and franka_description"
+cmd = "systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0 colcon build --symlink-install --parallel-workers 1 --packages-skip crisp_controllers_robot_demos --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF"
+env = { MAKEFLAGS = "-j1" }
+
+# Separate, because --symlink-install fails for this Python package with setuptools 80.
+[tasks.build-demos]
+description = "Build only the launch, config and robot files"
+cmd = "colcon build --packages-select crisp_controllers_robot_demos"

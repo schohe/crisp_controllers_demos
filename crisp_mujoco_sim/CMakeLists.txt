@@ -19,7 +19,13 @@ find_package(hardware_interface REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 
-set(MUJOCO_DIR "$ENV{HOME}/mujoco-$ENV{MUJOCO_VERSION}") # CI setting
+# Use MuJoCo from an active conda/pixi environment (conda-forge `libmujoco`) if present,
+# otherwise fall back to the release tarball unpacked in $HOME (Docker/CI setting).
+if(DEFINED ENV{CONDA_PREFIX} AND EXISTS "$ENV{CONDA_PREFIX}/include/mujoco/mujoco.h")
+  set(MUJOCO_DIR "$ENV{CONDA_PREFIX}")
+else()
+  set(MUJOCO_DIR "$ENV{HOME}/mujoco-$ENV{MUJOCO_VERSION}") # CI setting
+endif()
 set(MUJOCO_INCLUDE_DIRS ${MUJOCO_DIR}/include)
 set(MUJOCO_LIBRARIES
         ${MUJOCO_DIR}/lib/libmujoco.so
