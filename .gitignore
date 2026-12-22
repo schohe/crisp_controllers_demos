@@ -8,3 +8,6 @@ log/
 
 # pixi environment
 .pixi/
+
+# Personal ROS settings, sourced by scripts/set_ros_env.sh
+scripts/personal_ros_env.sh

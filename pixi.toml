@@ -6,14 +6,9 @@ channels = ["https://prefix.dev/robostack-jazzy", "https://fast.prefix.dev/conda
 platforms = ["linux-64"]
 
 [activation]
-scripts = ["install/setup.sh"]  # created by `pixi run build`
-
-[activation.env]
-# Must match crisp_py (see scripts/set_ros_env.sh there), otherwise the two do not find each other.
-ROS_DOMAIN_ID = "100"
-RMW_IMPLEMENTATION = "rmw_cyclonedds_cpp"
-# Keep the simulation off the network, where a real robot may use the same domain.
-ROS_LOCALHOST_ONLY = "1"
+# install/setup.sh is created by `pixi run build`. scripts/set_ros_env.sh sets the ROS network settings:
+# the defaults (ROS_DOMAIN_ID 100, Cyclone DDS, localhost only), or yours from scripts/personal_ros_env.sh.
+scripts = ["install/setup.sh", "scripts/set_ros_env.sh"]
 
 [dependencies]
 python = "*"
